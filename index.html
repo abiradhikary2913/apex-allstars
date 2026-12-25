@@ -1,583 +1,832 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>APEX ALL STARS</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Apex Allstars" />
+  <title>Apex Allstars — Scoreboard & Tournament Hub</title>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192234;
+      --border: #28334a;
+      --text: #f3f6fc;
+      --muted: #9aa8c4;
+      --gold: #e5be67;
+      --gold-soft: rgba(229, 190, 103, 0.14);
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      scroll-behavior: smooth;
+      padding-bottom: 78px;
     }
 
-    body {
-      min-height: 100vh;
-      background-color: #070a0f;
-      color: #f0f4f8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-      padding: 30px 15px;
-    }
+    a { color: inherit; text-decoration: none; }
 
-    /* Fixed Corner Logo */
-    .corner-logo {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      width: 70px;
-      height: 70px;
-      object-fit: contain;
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
       z-index: 50;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-
-    /* Background Watermark */
-    .bg-watermark {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(80vw, 550px);
-      height: min(80vw, 550px);
-      background: url('logo.png.jpeg') no-repeat center center;
-      background-size: contain;
-      opacity: 0.12;
-      pointer-events: none;
-      z-index: 0;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-
-    /* Main Container */
-    .container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 540px;
-      background: rgba(12, 17, 28, 0.95);
-      border: 1px solid #d4af37;
-      border-radius: 16px;
-      padding: 30px 24px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid rgba(229, 190, 103, 0.45);
+      background: #000;
+      flex-shrink: 0;
     }
-
     .brand-title {
-      text-align: center;
-      font-size: 24px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .status-badge {
+      margin-top: 3px;
+      font-size: 0.68rem;
       font-weight: 800;
-      letter-spacing: 2px;
-      color: #ffd700;
-      margin-bottom: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       text-transform: uppercase;
     }
-
-    .brand-sub {
-      text-align: center;
-      color: #8fa0b5;
-      font-size: 12px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      margin-bottom: 24px;
+    .status-badge.offline {
+      border-color: rgba(229, 190, 103, 0.5);
+      background: rgba(229, 190, 103, 0.15);
+      color: var(--gold);
     }
 
-    /* Search Box */
-    .search-group {
+    .desktop-nav { display: none; gap: 16px; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .desktop-nav a:hover { color: var(--gold); }
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none !important; }
+      body { padding-bottom: 24px; }
+    }
+
+    main { max-width: 980px; margin: 0 auto; padding: 14px; }
+
+    /* Sections */
+    section { margin-bottom: 22px; scroll-margin-top: 76px; }
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--gold);
+      padding-left: 10px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+
+    /* Search */
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 16px;
+    }
+    .search-box:focus { border-color: var(--gold); }
+
+    /* Sport Pills */
+    .sport-tabs {
       display: flex;
       gap: 8px;
-      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
     }
-
-    .search-input {
-      flex: 1;
-      background: #060910;
-      border: 1px solid #3a4b63;
-      border-radius: 8px;
-      padding: 12px 14px;
-      color: #ffffff;
-      font-size: 15px;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: #ffd700;
-    }
-
-    .search-btn {
-      background: #ffd700;
-      color: #070a0f;
-      border: none;
-      border-radius: 8px;
-      padding: 0 20px;
+    .sport-tabs::-webkit-scrollbar { display: none; }
+    .sport-pill {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.82rem;
       font-weight: 700;
-      font-size: 14px;
       cursor: pointer;
     }
-
-    .search-btn:hover {
-      background: #e6c200;
+    .sport-pill.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
     }
 
-    /* Error Message */
-    .error-msg {
-      display: none;
-      color: #ff5252;
-      background: rgba(255, 82, 82, 0.1);
-      border: 1px solid #ff5252;
-      padding: 10px;
-      border-radius: 8px;
-      text-align: center;
-      font-size: 14px;
-      margin-bottom: 15px;
+    /* Buttons */
+    button {
+      font: inherit;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 38px;
     }
+    button:active { transform: scale(0.96); }
+    .btn-gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); }
+    .btn-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .btn-sm { padding: 6px 10px; min-height: 34px; font-size: 0.8rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    /* Details Card */
-    .result-card {
-      display: none;
-      background: #080d16;
-      border: 1px solid rgba(212, 175, 55, 0.4);
+    /* Line-by-Line Scoreboard */
+    .board-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 0 6px 6px;
+    }
+    .score-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .score-row.leader {
+      border-color: var(--gold);
+      background: linear-gradient(90deg, rgba(229, 190, 103, 0.14), rgba(11, 15, 23, 0.95));
+      box-shadow: 0 0 14px rgba(229, 190, 103, 0.15);
+    }
+    .score-row.eliminated {
+      opacity: 0.52;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 155px;
+      flex: 1;
+    }
+    .rank-num {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--muted);
+      width: 20px;
+      text-align: center;
+    }
+    .score-row.leader .rank-num { color: var(--gold); }
+    .p-name { font-weight: 800; font-size: 0.96rem; }
+    .p-role { font-size: 0.74rem; color: var(--muted); }
+    .leader-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: var(--gold);
+      color: #0b0f17;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .elim-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
 
-    .player-header {
+    .row-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .score-box {
+      min-width: 52px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--gold);
+      background: var(--surface);
+      border: 1px solid rgba(229, 190, 103, 0.45);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pt-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pt-btns button {
+      padding: 6px 9px;
+      min-height: 36px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+    .pt-btns .btn-plus1 {
+      background: var(--gold);
+      color: #0b0f17;
+      border-color: var(--gold);
+    }
+
+    /* Inputs */
+    input[type="text"] {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      min-height: 40px;
+    }
+
+    /* Bracket */
+    .champion-banner {
+      background: linear-gradient(135deg, rgba(229, 190, 103, 0.22), rgba(34, 197, 94, 0.14));
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .match-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .match-players {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #202b3d;
-      padding-bottom: 10px;
-      margin-bottom: 15px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
     }
 
-    .player-name {
-      font-size: 20px;
-      font-weight: 700;
-      color: #ffd700;
-    }
-
-    .status-badge {
-      background: rgba(46, 213, 115, 0.15);
-      border: 1px solid #2ed573;
-      color: #2ed573;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-
-    .info-grid {
+    /* Quotes & Roster */
+    .quote-text { font-size: 1rem; font-style: italic; line-height: 1.45; margin: 0 0 6px; }
+    .quote-author { color: var(--gold); font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; }
+    .roster-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 10px;
-      margin-bottom: 20px;
+    }
+    .roster-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
     }
 
-    .info-item {
-      background: #111827;
+    /* History */
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 10px 12px;
-      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
     }
 
-    .info-label {
-      font-size: 11px;
-      color: #8fa0b5;
-      text-transform: uppercase;
-      margin-bottom: 4px;
+    /* Android Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 60;
+      background: rgba(18, 24, 38, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
     }
-
-    .info-val {
-      font-size: 14px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    /* Enrollment Column */
-    .enroll-section {
-      border-top: 1px solid #202b3d;
-      padding-top: 15px;
-    }
-
-    .enroll-header {
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffd700;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .enroll-header span {
-      font-size: 11px;
-      color: #8fa0b5;
-      text-transform: none;
-      font-weight: normal;
-    }
-
-    .champ-list {
+    .mobile-nav a {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-
-    .champ-item {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      background: #111827;
-      padding: 10px 14px;
-      border-radius: 6px;
-      border: 1px solid #1f2937;
-    }
-
-    .champ-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: #f0f4f8;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .champ-name:hover {
-      color: #ffd700;
-    }
-
-    .enroll-btn {
-      background: transparent;
-      border: 1px solid #ffd700;
-      color: #ffd700;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-
-    .enroll-btn.enrolled {
-      background: #2ed573;
-      border-color: #2ed573;
-      color: #070a0f;
-    }
-
-    /* Modal / Popup */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.75);
-      z-index: 100;
-      justify-content: center;
-      align-items: center;
-      padding: 15px;
-    }
-
-    .modal-content {
-      background: #0e1522;
-      border: 1px solid #d4af37;
-      border-radius: 12px;
-      padding: 20px;
-      width: 100%;
-      max-width: 380px;
-    }
-
-    .modal-title {
-      font-size: 16px;
-      color: #ffd700;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #202b3d;
-      padding-bottom: 6px;
-    }
-
-    .participants-list {
-      list-style: none;
-      margin-bottom: 16px;
-      max-height: 160px;
-      overflow-y: auto;
-    }
-
-    .participants-list li {
-      padding: 8px 10px;
-      background: #151e2e;
-      margin-bottom: 6px;
-      border-radius: 4px;
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .close-modal-btn {
-      background: #ffd700;
-      color: #070a0f;
-      border: none;
-      border-radius: 6px;
-      padding: 8px;
+      gap: 2px;
+      font-size: 0.72rem;
       font-weight: 700;
-      font-size: 13px;
-      width: 100%;
-      cursor: pointer;
+      color: var(--muted);
+      padding: 5px 0;
+    }
+    .mobile-nav a:active, .mobile-nav a:hover { color: var(--gold); }
+    .nav-ico { font-size: 1.15rem; }
+
+    #toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #0b0f17;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      display: none;
+      z-index: 100;
+      white-space: nowrap;
     }
   </style>
 </head>
 <body>
 
-  <!-- Corner Logo -->
-  <img src="logo.png.jpeg" alt="Logo" class="corner-logo">
-
-  <!-- Background Watermark -->
-  <div class="bg-watermark"></div>
-
-  <!-- Main Box -->
-  <div class="container">
-    <div class="brand-title">APEX ALL STARS</div>
-    <div class="brand-sub">Official Member & Championship Directory</div>
-
-    <!-- Search Bar -->
-    <div class="search-group">
-      <input 
-        type="text" 
-        id="nameInput" 
-        class="search-input" 
-        placeholder="Enter name (Abir, Nil, Shruti, Kutush, Manoj)..." 
-      />
-      <button class="search-btn" id="searchBtn" type="button">Search</button>
-    </div>
-
-    <!-- Error Box -->
-    <div id="errorMsg" class="error-msg">Member not found. Check the name spelling.</div>
-
-    <!-- Member Details & Enrollment -->
-    <div id="resultCard" class="result-card">
-      <div class="player-header">
-        <span class="player-name" id="resName"></span>
-        <span class="status-badge" id="resStatus">Active Member</span>
-      </div>
-
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label">Primary Sport</div>
-          <div class="info-val" id="resSport"></div>
-        </div>
-        <div class="info-item">
-          <div class="info-label">Speciality</div>
-          <div class="info-val" id="resSpecialty"></div>
-        </div>
-      </div>
-
-      <!-- Enrollment Column -->
-      <div class="enroll-section">
-        <div class="enroll-header">
-          Championship Enrollment
-          <span>(Click sport name to view roster)</span>
-        </div>
-
-        <div class="champ-list">
-          <div class="champ-item">
-            <span class="champ-name" id="view-Football">Football Championship</span>
-            <button class="enroll-btn" id="btn-Football" type="button">Enroll</button>
-          </div>
-          <div class="champ-item">
-            <span class="champ-name" id="view-Cricket">Cricket Championship</span>
-            <button class="enroll-btn" id="btn-Cricket" type="button">Enroll</button>
-          </div>
-          <div class="champ-item">
-            <span class="champ-name" id="view-Marathon">Marathon</span>
-            <button class="enroll-btn" id="btn-Marathon" type="button">Enroll</button>
-          </div>
-          <div class="champ-item">
-            <span class="champ-name" id="view-Basketball">Basketball Championship</span>
-            <button class="enroll-btn" id="btn-Basketball" type="button">Enroll</button>
-          </div>
-        </div>
-      </div>
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="Apex Allstars Logo" class="brand-logo" onerror="this.style.display='none'" />
+    <div>
+      <div class="brand-title">APEX ALLSTARS</div>
+      <div id="netBadge" class="status-badge"><span id="netText">Online Ready</span></div>
     </div>
   </div>
+  <nav class="desktop-nav">
+    <a href="#scoreboard">Scoreboard</a>
+    <a href="#bracket">Bracket</a>
+    <a href="#quotes">Quotes</a>
+    <a href="#roster">Roster</a>
+  </nav>
+</header>
 
-  <!-- Participants View Popup -->
-  <div id="modalOverlay" class="modal-overlay">
-    <div class="modal-content">
-      <div class="modal-title" id="modalTitle">Participants</div>
-      <ul class="participants-list" id="modalList"></ul>
-      <button class="close-modal-btn" id="closeModalBtn" type="button">Close</button>
+<main>
+  <input id="searchInput" class="search-box" type="search" placeholder="Search Abir, Nil, Manoj, Shruti, Kutush, or quotes..." />
+
+  <!-- Line-by-Line Scoreboard -->
+  <section id="scoreboard">
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Line-by-Line Multi-Sport Scoreboard</h2>
+        <span style="font-size:0.75rem;color:var(--gold);font-weight:700;" id="activeSportLabel">Cricket</span>
+      </div>
+
+      <div class="sport-tabs" id="sportTabs"></div>
+
+      <div class="board-labels">
+        <span>Team / Player</span>
+        <span>Score &amp; Deduct / Add Points</span>
+      </div>
+
+      <div id="scoreboardRows"></div>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn-gold btn-sm" onclick="saveSnapshot()">Save Match</button>
+        <button class="btn-sm" onclick="undoLast()">Undo</button>
+        <button class="btn-sm btn-danger" onclick="resetAllScores()">Reset Scores</button>
+        <button class="btn-sm" onclick="exportData()">Export JSON</button>
+        <button class="btn-sm" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
     </div>
-  </div>
+  </section>
 
-  <script>
-    var members = {
-      "abir": {
-        name: "Abir Adhikary",
-        sport: "Multi-sport",
-        status: "Active Member",
-        specialty: "Tactical Playmaker & Strategic Leader"
-      },
-      "nil": {
-        name: "Nil Adhikary",
-        sport: "Cricket / Running",
-        status: "Active Member",
-        specialty: "High Endurance & Swift Running"
-      },
-      "shruti": {
-        name: "Shruti Adhikary",
-        sport: "Running / Cricket",
-        status: "Active Member",
-        specialty: "Rapid Sprint & Accurate Fielding"
-      },
-      "kutush": {
-        name: "Kutush Adhikary",
-        sport: "Cricket",
-        status: "Active Member",
-        specialty: "Precision Striking & Batting Focus"
-      },
-      "manoj": {
-        name: "Manoj Adhikary",
-        sport: "Football / Cricket",
-        status: "Active Member",
-        specialty: "Power Kicks & Solid Defense"
-      }
-    };
+  <!-- Elimination Bracket -->
+  <section id="bracket">
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Elimination Bracket &amp; Tournament</h2>
+        <button class="btn-sm btn-danger" onclick="resetBracket()">Reset</button>
+      </div>
+      <div id="championBanner"></div>
+      <div class="btn-row" style="margin-bottom:12px;">
+        <input id="newPlayerInput" type="text" placeholder="Add extra player or team..." style="flex:1; min-width:160px;" />
+        <button class="btn-gold btn-sm" onclick="addPlayer()">Add Player</button>
+        <button class="btn-ok btn-sm" onclick="generateBracket()">Generate Bracket</button>
+      </div>
+      <div id="bracketList"></div>
+    </div>
+  </section>
 
-    var enrollments = {
-      "Football Championship": [],
-      "Cricket Championship": [],
-      "Marathon": [],
-      "Basketball Championship": []
-    };
+  <!-- Daily Quotes -->
+  <section id="quotes">
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Daily Inspiration Quotes</h2>
+      </div>
+      <p id="spotlightText" class="quote-text"></p>
+      <div id="spotlightAuthor" class="quote-author"></div>
+      <div class="btn-row">
+        <button class="btn-gold btn-sm" onclick="nextQuote()">Next Quote</button>
+        <button class="btn-sm" onclick="copyQuote()">Copy Quote</button>
+      </div>
+    </div>
+  </section>
 
-    try {
-      var saved = localStorage.getItem("apex_allstars_data");
-      if (saved) {
-        enrollments = JSON.parse(saved);
-      }
-    } catch (err) {}
+  <!-- Team Roster -->
+  <section id="roster">
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Team Roster</h2>
+        <span style="font-size:0.78rem;color:var(--muted);" id="rosterCount">5 Players</span>
+      </div>
+      <div id="rosterGrid" class="roster-grid"></div>
+    </div>
+  </section>
 
-    var activeMemberKey = null;
+  <!-- Saved Match History -->
+  <section id="history">
+    <div class="section-card">
+      <div class="section-head">
+        <h2>Saved Match History</h2>
+        <button class="btn-sm btn-danger" onclick="clearHistory()">Clear Log</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </section>
+</main>
 
-    function searchMember() {
-      var input = document.getElementById("nameInput").value.trim().toLowerCase();
-      var errorMsg = document.getElementById("errorMsg");
-      var resultCard = document.getElementById("resultCard");
+<!-- Android Bottom Navigation -->
+<nav class="mobile-nav">
+  <a href="#quotes"><span class="nav-ico">💬</span><span>Quotes</span></a>
+  <a href="#roster"><span class="nav-ico">👥</span><span>Roster</span></a>
+  <a href="#scoreboard"><span class="nav-ico">📊</span><span>Scoreboard</span></a>
+  <a href="#bracket"><span class="nav-ico">⚡</span><span>Bracket</span></a>
+</nav>
 
-      if (!input) return;
+<div id="toast"></div>
 
-      var foundKey = null;
-      for (var key in members) {
-        if (input.indexOf(key) !== -1) {
-          foundKey = key;
-          break;
-        }
-      }
+<script>
+  const SPORTS = ["Cricket", "Football", "Badminton", "Basketball", "Table Tennis", "Volleyball", "Kabaddi", "Custom"];
+  const ROLES = ["Captain", "Striker", "All-Rounder", "Strategist", "MVP", "Keeper", "Playmaker"];
+  const DEFAULT_PLAYERS = [
+    { name: "Abir Adhikary", role: "Captain", score: 0, eliminated: false, quote: "Champions keep playing until they get it right." },
+    { name: "Nil Adhikary", role: "Striker", score: 0, eliminated: false, quote: "Hard work beats talent when talent doesn't work hard." },
+    { name: "Manoj Adhikary", role: "All-Rounder", score: 0, eliminated: false, quote: "It's not whether you get knocked down; it's whether you get up." },
+    { name: "Shruti Adhikary", role: "Strategist", score: 0, eliminated: false, quote: "The difference between the impossible and the possible lies in determination." },
+    { name: "Kutush Adhikary", role: "MVP", score: 0, eliminated: false, quote: "Play with passion, win with humility, lose with grace." }
+  ];
 
-      if (foundKey) {
-        activeMemberKey = foundKey;
-        var data = members[foundKey];
+  const EXTRA_QUOTES = [
+    { text: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky" },
+    { text: "Excellence is not a singular act, but a habit.", author: "Shaquille O'Neal" },
+    { text: "Winners never quit and quitters never win.", author: "Vince Lombardi" }
+  ];
 
-        document.getElementById("resName").textContent = data.name;
-        document.getElementById("resStatus").textContent = data.status;
-        document.getElementById("resSport").textContent = data.sport;
-        document.getElementById("resSpecialty").textContent = data.specialty;
+  let state = JSON.parse(localStorage.getItem("apex_allstars_v3") || "null") || {
+    sport: "Cricket",
+    players: DEFAULT_PLAYERS,
+    matches: [],
+    champion: null,
+    history: []
+  };
 
-        updateButtons();
+  let undoStack = [];
+  let quoteIndex = 0;
 
-        errorMsg.style.display = "none";
-        resultCard.style.display = "block";
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.style.display = "none", 2000);
+  }
+
+  function saveState() {
+    localStorage.setItem("apex_allstars_v3", JSON.stringify(state));
+  }
+
+  function renderSports() {
+    document.getElementById("activeSportLabel").textContent = state.sport;
+    document.getElementById("sportTabs").innerHTML = SPORTS.map(s =>
+      `<button class="sport-pill ${s === state.sport ? "active" : ""}" onclick="setSport('${s}')">${s}</button>`
+    ).join("");
+  }
+
+  function setSport(s) {
+    state.sport = s;
+    saveState();
+    renderSports();
+    toast(`Sport: ${s}`);
+  }
+
+  function changePoints(idx, delta) {
+    undoStack.push(JSON.parse(JSON.stringify(state.players)));
+    state.players[idx].score = Math.max(0, state.players[idx].score + delta);
+    saveState();
+    renderScoreboard();
+  }
+
+  function toggleEliminate(idx) {
+    undoStack.push(JSON.parse(JSON.stringify(state.players)));
+    state.players[idx].eliminated = !state.players[idx].eliminated;
+    saveState();
+    renderScoreboard();
+  }
+
+  function undoLast() {
+    if (!undoStack.length) return toast("Nothing to undo");
+    state.players = undoStack.pop();
+    saveState();
+    renderScoreboard();
+    toast("Undone");
+  }
+
+  function resetAllScores() {
+    undoStack.push(JSON.parse(JSON.stringify(state.players)));
+    state.players.forEach(p => { p.score = 0; p.eliminated = false; });
+    saveState();
+    renderScoreboard();
+    toast("All scores reset");
+  }
+
+  function renderScoreboard() {
+    const q = (document.getElementById("searchInput").value || "").toLowerCase();
+    const maxScore = Math.max(0, ...state.players.filter(p => !p.eliminated).map(p => p.score));
+    const filtered = state.players
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q));
+
+    document.getElementById("scoreboardRows").innerHTML = filtered.map(({ p, idx }, i) => {
+      const isLeader = !p.eliminated && p.score > 0 && p.score === maxScore;
+      return `
+        <div class="score-row ${isLeader ? "leader" : ""} ${p.eliminated ? "eliminated" : ""}">
+          <div class="row-left">
+            <div class="rank-num">${i + 1}</div>
+            <div>
+              <div class="p-name">
+                ${p.name}
+                ${isLeader ? `<span class="leader-tag">LEADER</span>` : ""}
+                ${p.eliminated ? `<span class="elim-tag">OUT</span>` : ""}
+              </div>
+              <div class="p-role">${p.role}</div>
+            </div>
+          </div>
+          <div class="row-right">
+            <div class="score-box">${p.score}</div>
+            <div class="pt-btns">
+              <button class="btn-danger" onclick="changePoints(${idx}, -1)">-1</button>
+              <button class="btn-plus1" onclick="changePoints(${idx}, 1)">+1</button>
+              <button onclick="changePoints(${idx}, 2)">+2</button>
+              <button onclick="changePoints(${idx}, 4)">+4</button>
+              <button onclick="changePoints(${idx}, 6)">+6</button>
+              <button class="btn-sm" onclick="toggleEliminate(${idx})" title="Toggle Eliminate">${p.eliminated ? "In" : "Out"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function addPlayer() {
+    const inp = document.getElementById("newPlayerInput");
+    const name = inp.value.trim();
+    if (!name) return;
+    state.players.push({ name, role: "Player", score: 0, eliminated: false, quote: "Ready to compete!" });
+    inp.value = "";
+    saveState();
+    renderScoreboard();
+    renderRoster();
+    toast(`Added ${name}`);
+  }
+
+    function generateBracket() {
+    const ac
+```[span_0](start_span)[span_0](end_span)
+
+Delete the incomplete `const ac` line and paste the rest of the code below right after `function generateBracket() {`:
+
+```javascript
+    const active = state.players.filter(p => !p.eliminated).map(p => p.name);
+    if (active.length < 2) return toast("Need at least 2 active players");
+    const matches = [];
+    for (let i = 0; i < active.length; i += 2) {
+      matches.push({ p1: active[i], p2: active[i + 1] || "BYE", winner: active[i + 1] ? null : active[i] });
+    }
+    state.matches = matches;
+    state.champion = null;
+    saveState();
+    renderBracket();
+    toast("Bracket generated!");
+  }
+
+  function pickWinner(i, winner) {
+    state.matches[i].winner = winner;
+    const loser = state.matches[i].p1 === winner ? state.matches[i].p2 : state.matches[i].p1;
+    const loserObj = state.players.find(p => p.name === loser);
+    if (loserObj) loserObj.eliminated = true;
+
+    if (state.matches.every(m => m.winner)) {
+      const winners = state.matches.map(m => m.winner);
+      if (winners.length === 1) {
+        state.champion = winners[0];
       } else {
-        activeMemberKey = null;
-        resultCard.style.display = "none";
-        errorMsg.style.display = "block";
+        const next = [];
+        for (let k = 0; k < winners.length; k += 2) {
+          next.push({ p1: winners[k], p2: winners[k + 1] || "BYE", winner: winners[k + 1] ? null : winners[k] });
+        }
+        state.matches = next;
       }
     }
+    saveState();
+    renderScoreboard();
+    renderBracket();
+  }
 
-    function updateButtons() {
-      if (!activeMemberKey) return;
-      var memberName = members[activeMemberKey].name;
+  function resetBracket() {
+    state.matches = [];
+    state.champion = null;
+    state.players.forEach(p => p.eliminated = false);
+    saveState();
+    renderScoreboard();
+    renderBracket();
+    toast("Bracket reset");
+  }
 
-      var btnMap = {
-        "btn-Football": "Football Championship",
-        "btn-Cricket": "Cricket Championship",
-        "btn-Marathon": "Marathon",
-        "btn-Basketball": "Basketball Championship"
-      };
-
-      for (var btnId in btnMap) {
-        var sport = btnMap[btnId];
-        var btn = document.getElementById(btnId);
-        if (enrollments[sport] && enrollments[sport].indexOf(memberName) !== -1) {
-          btn.textContent = "Enrolled";
-          btn.className = "enroll-btn enrolled";
-        } else {
-          btn.textContent = "Enroll";
-          btn.className = "enroll-btn";
-        }
-      }
+  function renderBracket() {
+    document.getElementById("championBanner").innerHTML = state.champion
+      ? `<div class="champion-banner">🏆 Champion: ${state.champion}</div>` : "";
+    const el = document.getElementById("bracketList");
+    if (!state.matches.length) {
+      el.innerHTML = `<div style="color:var(--muted);font-size:0.88rem;">Tap "Generate Bracket" to create elimination matchups for all active players.</div>`;
+      return;
     }
+    el.innerHTML = state.matches.map((m, i) => `
+      <div class="match-item">
+        <div class="match-players">
+          <span>${m.p1}</span>
+          <span style="color:var(--muted);font-size:0.78rem;">VS</span>
+          <span>${m.p2}</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn-ok btn-sm" onclick="pickWinner(${i}, '${m.p1.replace(/'/g, "\\'")}')">${m.p1} Wins</button>
+          ${m.p2 !== "BYE" ? `<button class="btn-ok btn-sm" onclick="pickWinner(${i}, '${m.p2.replace(/'/g, "\\'")}')">${m.p2} Wins</button>` : ""}
+        </div>
+        ${m.winner ? `<div style="margin-top:6px;font-size:0.8rem;color:var(--gold);font-weight:700;">Winner: ${m.winner}</div>` : ""}
+      </div>
+    `).join("");
+  }
 
-    function toggleEnroll(sport) {
-      if (!activeMemberKey) return;
-      var memberName = members[activeMemberKey].name;
+  function allQuotes() {
+    return [...state.players.map(p => ({ text: p.quote, author: p.name })), ...EXTRA_QUOTES];
+  }
+  function renderSpotlight() {
+    const q = allQuotes()[quoteIndex % allQuotes().length];
+    document.getElementById("spotlightText").textContent = `"${q.text}"`;
+    document.getElementById("spotlightAuthor").textContent = `— ${q.author}`;
+  }
+  function nextQuote() { quoteIndex++; renderSpotlight(); }
+  function copyQuote() {
+    const txt = `${document.getElementById("spotlightText").textContent} ${document.getElementById("spotlightAuthor").textContent}`;
+    navigator.clipboard?.writeText(txt).then(() => toast("Quote copied!"));
+  }
 
-      if (!enrollments[sport]) {
-        enrollments[sport] = [];
-      }
+  function cycleRole(idx) {
+    const cur = state.players[idx].role;
+    state.players[idx].role = ROLES[(ROLES.indexOf(cur) + 1) % ROLES.length];
+    saveState();
+    renderRoster();
+    renderScoreboard();
+  }
 
-      var idx = enrollments[sport].indexOf(memberName);
-      if (idx > -1) {
-        enrollments[sport].splice(idx, 1);
-      } else {
-        enrollments[sport].push(memberName);
-      }
+  function renderRoster() {
+    const q = (document.getElementById("searchInput").value || "").toLowerCase();
+    const filtered = state.players.filter(p =>
+      p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q) || p.quote.toLowerCase().includes(q)
+    );
+    document.getElementById("rosterCount").textContent = `${filtered.length} Players`;
+    document.getElementById("rosterGrid").innerHTML = filtered.map(p => {
+      const idx = state.players.indexOf(p);
+      return `
+        <div class="roster-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:800;">${p.name}</div>
+              <div style="font-size:0.76rem;color:var(--gold);">${p.role}</div>
+            </div>
+            <button class="btn-sm" onclick="cycleRole(${idx})">✎</button>
+          </div>
+          <p style="font-size:0.84rem;color:var(--muted);font-style:italic;margin:8px 0 0;">"${p.quote}"</p>
+        </div>
+      `;
+    }).join("");
+  }
 
+  function saveSnapshot() {
+    const summary = state.players.map(p => `${p.name}: ${p.score}${p.eliminated ? " (OUT)" : ""}`).join(" | ");
+    state.history.unshift({ date: new Date().toLocaleString(), sport: state.sport, summary });
+    saveState();
+    renderHistory();
+    toast("Match saved offline!");
+  }
+  function renderHistory() {
+    const el = document.getElementById("historyList");
+    if (!state.history.length) {
+      el.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">No saved matches yet.</div>`;
+      return;
+    }
+    el.innerHTML = state.history.map(h => `
+      <div class="history-item">
+        <div style="font-weight:700;color:var(--gold);font-size:0.76rem;">${h.sport} • ${h.date}</div>
+        <div style="margin-top:3px;">${h.summary}</div>
+      </div>
+    `).join("");
+  }
+  function clearHistory() { state.history = []; saveState(); renderHistory(); toast("Log cleared"); }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "apex-allstars-data.json";
+    a.click();
+    toast("Exported JSON");
+  }
+  function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
       try {
-        localStorage.setItem("apex_allstars_data", JSON.stringify(enrollments));
-      } catch (err) {}
-
-      updateButtons();
-    }
-
-    function viewRoster(sport) {
-      var modal = document.getElementById("modalOverlay");
-      var title = document.getElementById("modalTitle");
-      var list = document.getElementById("modalList");
-
-      title.textContent = sport + " - Enrolled Members";
-      list.innerHTML = "";
-
-      var enrolled = enrollments[sport] || [];
-      if (enrolled.length === 0) {
-        list.innerHTML = '<li style="color: #8fa0b5; justify-content: center;">No members enrolled yet.</li>';
-      } else {
-        for (var i = 0; i < enrolled.length; i++) {
-          list.innerHTML += '<li><span>' + (i + 1) + '. ' + enrolled[i] + '</span> <span style="color: #ffd700;">Enrolled</span></li>';
-        }
-      }
-
-      modal.style.display = "flex";
-    }
-
-    function closeModal() {
-      document.getElementById("modalOverlay").style.display = "none";
-    }
-
-    // Event Listeners
-    document.getElementById("searchBtn").onclick = searchMember;
-    document.getElementById("nameInput").onkeypress = function(e) {
-      if (e.key === "Enter") {
-        searchMember();
-      }
+        state = JSON.parse(reader.result);
+        saveState(); renderSports(); renderScoreboard(); renderBracket(); renderRoster(); renderHistory();
+        toast("Data imported!");
+      } catch { toast("Invalid JSON file"); }
     };
+    reader.readAsText(file);
+  }
 
-    document.getElementById("btn-Football").onclick = function() { toggleEnroll("Football Championship"); };
-    document.getElementById("btn-Cricket").onclick = function() { toggleEnroll("Cricket Championship"); };
-    document.getElementById("btn-Marathon").onclick = function() { toggleEnroll("Marathon"); };
-    document.getElementById("btn-Basketball").onclick = function() { toggleEnroll("Basketball Championship"); };
+  function updateNetworkBadge() {
+    const badge = document.getElementById("netBadge");
+    const txt = document.getElementById("netText");
+    if (navigator.onLine) {
+      badge.classList.remove("offline"); txt.textContent = "Online Ready";
+    } else {
+      badge.classList.add("offline"); txt.textContent = "Offline Mode";
+    }
+  }
 
-    document.getElementById("view-Football").onclick = function() { viewRoster("Football Championship"); };
-    document.getElementById("view-Cricket").onclick = function() { viewRoster("Cricket Championship"); };
-    document.getElementById("view-Marathon").onclick = function() { viewRoster("Marathon"); };
-    document.getElementById("view-Basketball").onclick = function() { viewRoster("Basketball Championship"); };
+  window.addEventListener("online", updateNetworkBadge);
+  window.addEventListener("offline", updateNetworkBadge);
+  document.getElementById("searchInput").addEventListener("input", () => {
+    renderScoreboard();
+    renderRoster();
+  });
 
-    document.getElementById("closeModalBtn").onclick = closeModal;
-  </script>
+  updateNetworkBadge();
+  renderSports();
+  renderScoreboard();
+  renderBracket();
+  renderSpotlight();
+  renderRoster();
+  renderHistory();
+</script>
 </body>
 </html>
