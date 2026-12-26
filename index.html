@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b101b" />
-  <title>Apex All Stars — Live Leaderboard, Profiles &amp; Speeches</title>
+  <title>Apex All Stars — Live Leaderboard, Scoreboard &amp; Announcements</title>
   <style>
     :root {
       --bg: #0b101b; --surface: #131c2e; --surface-2: #1b2740; --border: #2a3a5c;
@@ -31,7 +31,7 @@
     .brand-title { font-weight: 900; color: var(--gold); letter-spacing: 0.5px; font-size: 1.12rem; }
     .brand-sub { font-size: 0.76rem; color: var(--muted); }
     nav { display: flex; flex-wrap: wrap; gap: 8px; }
-    nav a { padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    nav a { padding: 7px 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
     nav a:hover { color: var(--gold); border-color: var(--gold); }
     main { max-width: 1060px; margin: 0 auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 22px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
@@ -53,6 +53,23 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .chip { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
     .chip.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+
+    /* Announcements */
+    .announce-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .announce-item { background: var(--bg); border: 1px solid rgba(56,189,248,0.4); border-left: 4px solid var(--blue); border-radius: 12px; padding: 14px; }
+    .announce-title { font-weight: 800; color: var(--blue); margin-bottom: 4px; font-size: 0.98rem; }
+    .announce-body { color: var(--text); font-size: 0.92rem; line-height: 1.45; margin-bottom: 8px; white-space: pre-wrap; }
+    .announce-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); }
+
+    /* Two-Team Live Multi-Sport Scoreboard */
+    .live-meta-grid { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .live-meta-grid { grid-template-columns: 1fr; } }
+    .vs-board { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+    @media (max-width: 560px) { .vs-board { grid-template-columns: 1fr; } .vs-divider { text-align: center; } }
+    .team-panel { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .team-panel input.team-name-in { font-weight: 800; text-align: center; font-size: 1rem; color: var(--gold); border-color: rgba(234,179,8,0.35); }
+    .team-panel input.score-in { font-size: 2rem; font-weight: 900; text-align: center; color: #fff; padding: 10px; font-variant-numeric: tabular-nums; }
+    .vs-divider { font-weight: 900; color: var(--muted); font-size: 1.1rem; }
 
     /* Live Auto-Ranking Leaderboard */
     .board-list { display: flex; flex-direction: column; gap: 10px; }
@@ -106,15 +123,17 @@
   <header>
     <div class="brand">
       <div class="logo-wrap">
-        <img src="logo.png" alt="Apex All Stars Crest" onerror="this.replaceWith(crestFallbackSvg())" />
+        <img id="siteLogo" src="logo.png" alt="Apex All Stars Crest" onerror="tryNextLogo(this)" />
       </div>
       <div>
         <div class="brand-title">APEX ALL STARS</div>
-        <div class="brand-sub">Est. 2022 • Live Rankings, Profiles &amp; Speeches</div>
+        <div class="brand-sub">Est. 2022 • Announcements, Live Match &amp; Rankings</div>
       </div>
     </div>
     <nav>
-      <a href="#leaderboard">Leaderboard</a>
+      <a href="#announcements">Announcements</a>
+      <a href="#live-match">Live Match</a>
+      <a href="#leaderboard">Rankings</a>
       <a href="#roster">Players</a>
       <a href="#speeches">Speeches</a>
     </nav>
@@ -131,6 +150,64 @@
       </div>
       <input id="searchInput" type="search" placeholder="Search Abir, Nil, Manoj, Shruti, Kutush, roles, or speeches..." />
       <div class="chips" id="playerChips"></div>
+    </section>
+
+    <!-- ANNOUNCEMENT COLUMN -->
+    <section class="card" id="announcements">
+      <div class="sec-head">
+        <h2>Group Announcements</h2>
+        <span class="pill" id="announceCount">0 Updates</span>
+      </div>
+      <div class="form-grid" style="margin-bottom:8px;">
+        <input id="announceTitle" placeholder="Announcement title (e.g. Match Time Changed)" />
+      </div>
+      <textarea id="announceBody" rows="2" placeholder="Write an announcement for all group members..." style="margin-bottom:10px;"></textarea>
+      <div class="row">
+        <button class="btn-gold btn-sm" onclick="addAnnouncement()">Post Announcement</button>
+      </div>
+      <div class="announce-list" id="announceList"></div>
+    </section>
+
+    <!-- MULTI-SPORT TWO-TEAM LIVE SCOREBOARD -->
+    <section class="card" id="live-match">
+      <div class="sec-head">
+        <h2>Live Multi-Sport Match Scoreboard</h2>
+        <span class="pill live" id="liveMatchStatusPill">LIVE</span>
+      </div>
+      <div class="live-meta-grid">
+        <input id="lmTournament" placeholder="Tournament / Match name (e.g. Sunday Cup Final)" oninput="onLiveMetaInput()" />
+        <select id="lmSport" onchange="onLiveMetaInput()">
+          <option value="Cricket">Cricket (Runs / Wkts)</option>
+          <option value="Football">Football (Goals)</option>
+          <option value="Badminton">Badminton (Points)</option>
+          <option value="Volleyball">Volleyball (Points)</option>
+          <option value="Kabaddi">Kabaddi (Points)</option>
+          <option value="Other Sport">Other Sport</option>
+        </select>
+        <button class="btn-sm btn-red" onclick="resetLiveMatch()">Reset Match</button>
+      </div>
+      <div class="vs-board">
+        <div class="team-panel">
+          <input class="team-name-in" id="lmTeamA" placeholder="Team A Name" oninput="onLiveMetaInput()" />
+          <input class="score-in" id="lmScoreA" type="text" placeholder="0" oninput="onLiveMetaInput()" />
+          <div class="row" style="justify-content:center;">
+            <button class="btn-sm btn-red" onclick="nudgeLiveScore('A', -1)">-1</button>
+            <button class="btn-sm btn-gold" onclick="nudgeLiveScore('A', 1)">+1</button>
+          </div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="team-panel">
+          <input class="team-name-in" id="lmTeamB" placeholder="Team B Name" oninput="onLiveMetaInput()" />
+          <input class="score-in" id="lmScoreB" type="text" placeholder="0" oninput="onLiveMetaInput()" />
+          <div class="row" style="justify-content:center;">
+            <button class="btn-sm btn-red" onclick="nudgeLiveScore('B', -1)">-1</button>
+            <button class="btn-sm btn-gold" onclick="nudgeLiveScore('B', 1)">+1</button>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px; justify-content:flex-end;">
+        <button class="btn-gold btn-sm" onclick="persistState(true); toast('Match scoreboard saved & synced!')">Save &amp; Sync Match</button>
+      </div>
     </section>
 
     <section class="card" id="leaderboard">
@@ -180,10 +257,20 @@
   <div id="toast"></div>
 
   <script>
-    // Your Firebase Realtime Database URL is already configured below:
     const FIREBASE_DB_URL = "https://apex-all-stars-default-rtdb.asia-southeast1.firebasedatabase.app";
     const CLOUD_NODE = "/apex_allstars_board_v2.json";
     const STORAGE_KEY = "apex_allstars_board_v2";
+
+    const LOGO_CANDIDATES = ["logo.png", "logo.jpg", "logo.jpeg", "1000054087.png", "Logo.png", "LOGO.png"];
+    let logoTryIdx = 0;
+    function tryNextLogo(imgEl) {
+      logoTryIdx++;
+      if (logoTryIdx < LOGO_CANDIDATES.length) {
+        imgEl.src = LOGO_CANDIDATES[logoTryIdx];
+      } else {
+        imgEl.replaceWith(crestFallbackSvg());
+      }
+    }
 
     const DEFAULT_PLAYERS = [
       { id: "abir", name: "Abir Adhikary", role: "Captain & All-Rounder", specialty: "Death-over composure & leadership", bio: "Anchors the squad under pressure and sets the tone before every kickoff.", motto: "Champions keep playing until they get it right.", points: 0 },
@@ -200,6 +287,8 @@
       { id: "s4", player: "Shruti Adhikary", title: "Clarity Beats Noise", body: "When everyone else panics, slow your breathing down. One clear plan beats five rushed ideas." },
       { id: "s5", player: "Kutush Adhikary", title: "Finish What You Started", body: "Talent opens the door, but finishing closes it. Leave nothing behind when the final line match is called." }
     ];
+
+    const DEFAULT_LIVE_MATCH = { tournament: "", sport: "Cricket", teamA: "Team A", scoreA: "0", teamB: "Team B", scoreB: "0" };
 
     function crestFallbackSvg() {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -229,9 +318,19 @@
     function loadLocal() {
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.speeches)) return parsed;
+        if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.speeches)) {
+          if (!Array.isArray(parsed.announcements)) parsed.announcements = [];
+          if (!parsed.liveMatch) parsed.liveMatch = { ...DEFAULT_LIVE_MATCH };
+          return parsed;
+        }
       } catch (_) {}
-      return { updatedAt: 0, players: DEFAULT_PLAYERS, speeches: DEFAULT_SPEECHES };
+      return {
+        updatedAt: 0,
+        players: DEFAULT_PLAYERS,
+        speeches: DEFAULT_SPEECHES,
+        announcements: [],
+        liveMatch: { ...DEFAULT_LIVE_MATCH }
+      };
     }
 
     let state = loadLocal();
@@ -239,6 +338,7 @@
     let selectedPlayer = "ALL";
     let eventSource = null;
     let pollTimer = null;
+    let liveDebounce = null;
 
     function setSyncBadge(text, mode) {
       const el = document.getElementById("syncStatus");
@@ -260,6 +360,8 @@
     }
 
     function renderAll() {
+      renderAnnouncements();
+      renderLiveMatch();
       renderChips();
       renderSpeechSelect();
       renderLeaderboard();
@@ -292,6 +394,8 @@
 
     function applyCloudPayload(payload, force = false) {
       if (!payload || !Array.isArray(payload.players) || !Array.isArray(payload.speeches)) return;
+      if (!Array.isArray(payload.announcements)) payload.announcements = [];
+      if (!payload.liveMatch) payload.liveMatch = { ...DEFAULT_LIVE_MATCH };
       if (force || (payload.updatedAt || 0) >= (state.updatedAt || 0)) {
         state = payload;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
@@ -305,11 +409,8 @@
         const res = await fetch(cloudUrl() + "?t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
-        if (data) {
-          applyCloudPayload(data, true);
-        } else {
-          await persistState(true);
-        }
+        if (data) applyCloudPayload(data, true);
+        else await persistState(true);
       } catch (err) {
         setSyncBadge("Sync Error (" + err.message + ")", "err");
       }
@@ -326,6 +427,90 @@
       }
       clearInterval(pollTimer);
       pollTimer = setInterval(forcePullCloud, 4000);
+    }
+
+    function addAnnouncement() {
+      const title = (document.getElementById("announceTitle").value || "").trim() || "Group Update";
+      const body = (document.getElementById("announceBody").value || "").trim();
+      if (!body) return toast("Write an announcement first");
+      if (!Array.isArray(state.announcements)) state.announcements = [];
+      state.announcements.unshift({
+        id: "a_" + Date.now(),
+        title,
+        body,
+        date: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      });
+      document.getElementById("announceTitle").value = "";
+      document.getElementById("announceBody").value = "";
+      persistState(true);
+      toast("Announcement posted!");
+    }
+
+    function deleteAnnouncement(id) {
+      state.announcements = (state.announcements || []).filter(a => a.id !== id);
+      persistState(true);
+      toast("Announcement removed");
+    }
+
+    function renderAnnouncements() {
+      const list = state.announcements || [];
+      document.getElementById("announceCount").textContent = `${list.length} Update${list.length === 1 ? "" : "s"}`;
+      document.getElementById("announceList").innerHTML = list.length ? list.map(a => `
+        <div class="announce-item">
+          <div class="announce-title">${a.title}</div>
+          <div class="announce-body">${a.body}</div>
+          <div class="announce-foot">
+            <span>${a.date || "Posted"}</span>
+            <button class="btn-sm btn-red" onclick="deleteAnnouncement('${a.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("") : '<div class="player-meta">No announcements yet. Post one above for the group.</div>';
+    }
+
+    function renderLiveMatch() {
+      const lm = state.liveMatch || DEFAULT_LIVE_MATCH;
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = val ?? "";
+      };
+      setVal("lmTournament", lm.tournament);
+      setVal("lmSport", lm.sport || "Cricket");
+      setVal("lmTeamA", lm.teamA);
+      setVal("lmScoreA", lm.scoreA);
+      setVal("lmTeamB", lm.teamB);
+      setVal("lmScoreB", lm.scoreB);
+      document.getElementById("liveMatchStatusPill").textContent = lm.sport ? lm.sport.toUpperCase() : "LIVE";
+    }
+
+    function onLiveMetaInput() {
+      state.liveMatch = {
+        tournament: document.getElementById("lmTournament").value,
+        sport: document.getElementById("lmSport").value,
+        teamA: document.getElementById("lmTeamA").value,
+        scoreA: document.getElementById("lmScoreA").value,
+        teamB: document.getElementById("lmTeamB").value,
+        scoreB: document.getElementById("lmScoreB").value
+      };
+      document.getElementById("liveMatchStatusPill").textContent = state.liveMatch.sport.toUpperCase();
+      clearTimeout(liveDebounce);
+      liveDebounce = setTimeout(() => persistState(true), 600);
+    }
+
+    function nudgeLiveScore(side, delta) {
+      const lm = state.liveMatch || { ...DEFAULT_LIVE_MATCH };
+      const key = side === "A" ? "scoreA" : "scoreB";
+      const cur = parseInt(lm[key], 10);
+      const next = Math.max(0, (isNaN(cur) ? 0 : cur) + delta);
+      lm[key] = String(next);
+      state.liveMatch = lm;
+      document.getElementById(side === "A" ? "lmScoreA" : "lmScoreB").value = lm[key];
+      persistState(true);
+    }
+
+    function resetLiveMatch() {
+      state.liveMatch = { ...DEFAULT_LIVE_MATCH };
+      persistState(true);
+      toast("Match scoreboard reset");
     }
 
     function pushUndo() {
