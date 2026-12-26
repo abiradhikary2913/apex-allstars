@@ -13,19 +13,38 @@
       --green: #22c55e; --red: #ef4444; --blue: #38bdf8; --radius: 16px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; overflow-x: hidden; }
     a { color: inherit; text-decoration: none; }
+
+    /* Bright Falling Starfield Background */
+    #starfield {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .star {
+      position: absolute; top: -18px; border-radius: 999px;
+      background: radial-gradient(circle, #ffffff 0%, #fef08a 48%, rgba(56,189,248,0.35) 75%, transparent 100%);
+      box-shadow: 0 0 8px rgba(254,240,138,0.9), 0 0 16px rgba(255,255,255,0.65);
+      animation: starFall var(--fall-dur, 10s) linear var(--fall-delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes starFall {
+      0%   { transform: translate3d(0, -20px, 0) scale(0.85); opacity: 0; }
+      10%  { opacity: var(--star-op, 1); }
+      90%  { opacity: var(--star-op, 0.9); }
+      100% { transform: translate3d(var(--drift-x, -36px), 110vh, 0) scale(1.15); opacity: 0; }
+    }
+
     header {
-      position: sticky; top: 0; z-index: 40; background: rgba(11,16,27,0.95); backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 40; background: rgba(11,16,27,0.94); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border); padding: 12px 16px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo-wrap {
       width: 58px; height: 58px; border-radius: 12px; overflow: hidden;
-      border: 1.5px solid rgba(234,179,8,0.8); background: #05080f;
+      border: 1.5px solid rgba(234,179,8,0.85); background: #05080f;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      box-shadow: 0 0 12px rgba(234,179,8,0.22);
+      box-shadow: 0 0 14px rgba(234,179,8,0.28);
     }
     .logo-wrap img, .logo-wrap svg { width: 100%; height: 100%; object-fit: cover; display: block; }
     .brand-title { font-weight: 900; color: var(--gold); letter-spacing: 0.5px; font-size: 1.12rem; }
@@ -33,7 +52,52 @@
     nav { display: flex; flex-wrap: wrap; gap: 8px; }
     nav a { padding: 7px 11px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
     nav a:hover { color: var(--gold); border-color: var(--gold); }
-    main { max-width: 1060px; margin: 0 auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 22px; }
+
+    main {
+      position: relative; z-index: 1;
+      max-width: 1060px; margin: 0 auto; padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+
+    /* Razor-thin corner-to-corner wave line overlay */
+    #waveLine {
+      position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden;
+    }
+    #waveLine svg {
+      position: absolute; width: 160%; height: 160%; left: -30%; top: -30%;
+      animation: waveSweep 7.5s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes waveSweep {
+      0%   { transform: translate3d(-24%, -24%, 0); opacity: 0.15; }
+      20%  { opacity: 0.95; }
+      50%  { transform: translate3d(0%, 0%, 0); opacity: 0.85; }
+      80%  { opacity: 0.95; }
+      100% { transform: translate3d(24%, 24%, 0); opacity: 0.15; }
+    }
+
+    /* Subtle flag-like card ripple pull */
+    main .card {
+      animation: flagRipple 6.2s ease-in-out infinite;
+      will-change: transform;
+    }
+    main .card:nth-child(2n) { animation-delay: -1.4s; }
+    main .card:nth-child(3n) { animation-delay: -2.8s; }
+    main .card:nth-child(4n) { animation-delay: -4.1s; }
+    @keyframes flagRipple {
+      0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); }
+      25%      { transform: translate3d(5px, -2px, 0) skewX(-0.35deg); }
+      50%      { transform: translate3d(-3px, 2px, 0) skewX(0.25deg); }
+      75%      { transform: translate3d(-6px, -1px, 0) skewX(0.35deg); }
+    }
+
+    body.motion-off #starfield,
+    body.motion-off #waveLine { display: none; }
+    body.motion-off main .card { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .star, #waveLine svg, main .card { animation: none !important; }
+    }
+
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
     .sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .sec-head h2 { font-size: 1.15rem; font-weight: 800; }
@@ -120,6 +184,24 @@
   </style>
 </head>
 <body>
+  <div id="starfield" aria-hidden="true"></div>
+
+  <div id="waveLine" aria-hidden="true">
+    <svg viewBox="0 0 1200 1200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hairlineWave" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+          <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.85" />
+          <stop offset="55%" stop-color="#fef08a" stop-opacity="1" />
+          <stop offset="75%" stop-color="#eab308" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M -100 160 Q 220 20, 440 260 T 940 620 T 1320 1040" fill="none" stroke="url(#hairlineWave)" stroke-width="2.4" />
+      <path d="M -100 210 Q 220 70, 440 310 T 940 670 T 1320 1090" fill="none" stroke="url(#hairlineWave)" stroke-width="1.2" opacity="0.55" />
+    </svg>
+  </div>
+
   <header>
     <div class="brand">
       <div class="logo-wrap">
@@ -145,6 +227,7 @@
         <h2>Search Players &amp; Speeches</h2>
         <div class="row">
           <span class="pill" id="syncStatus">Connecting...</span>
+          <button class="btn-sm" id="motionBtn" onclick="toggleMotion()">Wave: ON</button>
           <button class="btn-sm" onclick="forcePullCloud()">Sync Now</button>
         </div>
       </div>
@@ -152,7 +235,6 @@
       <div class="chips" id="playerChips"></div>
     </section>
 
-    <!-- ANNOUNCEMENT COLUMN -->
     <section class="card" id="announcements">
       <div class="sec-head">
         <h2>Group Announcements</h2>
@@ -168,7 +250,6 @@
       <div class="announce-list" id="announceList"></div>
     </section>
 
-    <!-- MULTI-SPORT TWO-TEAM LIVE SCOREBOARD -->
     <section class="card" id="live-match">
       <div class="sec-head">
         <h2>Live Multi-Sport Match Scoreboard</h2>
@@ -274,7 +355,7 @@
 
     const DEFAULT_PLAYERS = [
       { id: "abir", name: "Abir Adhikary", role: "Captain & All-Rounder", specialty: "Death-over composure & leadership", bio: "Anchors the squad under pressure and sets the tone before every kickoff.", motto: "Champions keep playing until they get it right.", points: 0 },
-      { id: "nil", name: "Nil Adhikary", role: "Striker", specialty: "Explosive pace & early breakthroughs", bio: "High-tempo competitor known for turning tight openings into momentum.", motto: "Hard work beats talent when talent coasts.", points: 0 },
+      { id: "nil", name: "Nil Adhikary", role: "Striker", specialty: "Explosive pace & early breakthroughs", bio: "High-tempo competitor known for turning tight openings. into momentum.", motto: "Hard work beats talent when talent coasts.", points: 0 },
       { id: "manoj", name: "Manoj Adhikary", role: "Utility Powerhouse", specialty: "Endurance & tactical adjustments", bio: "Reliable across formats with steady match awareness and grit.", motto: "Rise stronger after every single fall.", points: 0 },
       { id: "shruti", name: "Shruti Adhikary", role: "Strategist", specialty: "Match reading & precision execution", bio: "Spots patterns early and keeps the team disciplined in decisive sets.", motto: "Determination turns the impossible into possible.", points: 0 },
       { id: "kutush", name: "Kutush Adhikary", role: "MVP Finisher", specialty: "Clutch points & fearless closing", bio: "Thrives in elimination moments and delivers when the scoreboard tightens.", motto: "Play with fire, win with grace.", points: 0 }
@@ -313,6 +394,31 @@
         <text x="60" y="104" text-anchor="middle" fill="#fef08a" font-weight="700" font-size="6.5" letter-spacing="1">EST. 2022</text>
       `;
       return svg;
+    }
+
+    function initStarfield() {
+      const box = document.getElementById("starfield");
+      if (!box || box.childElementCount) return;
+      const count = window.innerWidth < 600 ? 44 : 76;
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("span");
+        s.className = "star";
+        const size = (Math.random() * 3.2 + 2.2).toFixed(1);
+        s.style.width = size + "px";
+        s.style.height = size + "px";
+        s.style.left = (Math.random() * 100).toFixed(2) + "%";
+        s.style.setProperty("--fall-dur", (Math.random() * 8 + 6.5).toFixed(1) + "s");
+        s.style.setProperty("--fall-delay", (-Math.random() * 12).toFixed(1) + "s");
+        s.style.setProperty("--drift-x", ((Math.random() - 0.65) * 72).toFixed(0) + "px");
+        s.style.setProperty("--star-op", (Math.random() * 0.35 + 0.65).toFixed(2));
+        box.appendChild(s);
+      }
+    }
+
+    function toggleMotion() {
+      const off = document.body.classList.toggle("motion-off");
+      const btn = document.getElementById("motionBtn");
+      if (btn) btn.textContent = off ? "Wave: OFF" : "Wave: ON";
     }
 
     function loadLocal() {
@@ -690,6 +796,7 @@
     }
 
     document.getElementById("searchInput").addEventListener("input", renderAll);
+    initStarfield();
     renderAll();
     initCloudSync();
   </script>
