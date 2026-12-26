@@ -4,29 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b101b" />
-  <title>Apex Allstars — Live Speeches, Profiles &amp; Line Matches</title>
+  <title>Apex All Stars — Live Leaderboard, Profiles &amp; Speeches</title>
   <style>
     :root {
       --bg: #0b101b; --surface: #131c2e; --surface-2: #1b2740; --border: #2a3a5c;
       --text: #f3f6fc; --muted: #98a8c7; --gold: #eab308; --gold-soft: rgba(234,179,8,0.16);
+      --silver: #cbd5e1; --bronze: #d97706;
       --green: #22c55e; --red: #ef4444; --blue: #38bdf8; --radius: 16px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
     a { color: inherit; text-decoration: none; }
     header {
-      position: sticky; top: 0; z-index: 40; background: rgba(11,16,27,0.94); backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 40; background: rgba(11,16,27,0.95); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border); padding: 12px 16px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo-wrap {
-      width: 48px; height: 48px; border-radius: 12px; overflow: hidden;
-      border: 1.5px solid rgba(234,179,8,0.6); background: #05080f;
+      width: 58px; height: 58px; border-radius: 12px; overflow: hidden;
+      border: 1.5px solid rgba(234,179,8,0.8); background: #05080f;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(234,179,8,0.22);
     }
-    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
-    .brand-title { font-weight: 900; color: var(--gold); letter-spacing: 0.4px; font-size: 1.08rem; }
+    .logo-wrap img, .logo-wrap svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-title { font-weight: 900; color: var(--gold); letter-spacing: 0.5px; font-size: 1.12rem; }
     .brand-sub { font-size: 0.76rem; color: var(--muted); }
     nav { display: flex; flex-wrap: wrap; gap: 8px; }
     nav a { padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
@@ -37,18 +39,52 @@
     .sec-head h2 { font-size: 1.15rem; font-weight: 800; }
     .pill { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(234,179,8,0.4); }
     .pill.live { background: rgba(34,197,94,0.16); color: #86efac; border-color: rgba(34,197,94,0.45); }
+    .pill.err { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.5); }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px; background: var(--bg);
       color: var(--text); border: 1px solid var(--border); font-size: 0.92rem;
     }
-    button { font: inherit; font-weight: 700; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+    button { font: inherit; font-weight: 700; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; transition: transform 0.12s ease; }
+    button:active { transform: scale(0.96); }
     .btn-gold { background: var(--gold); color: #0b101b; border-color: var(--gold); }
     .btn-red { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .chip { padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
     .chip.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+
+    /* Live Auto-Ranking Leaderboard */
+    .board-list { display: flex; flex-direction: column; gap: 10px; }
+    .rank-row {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      transition: all 0.25s ease;
+    }
+    .rank-row.rank-1 { border-color: var(--gold); box-shadow: 0 0 14px rgba(234,179,8,0.18); background: linear-gradient(90deg, rgba(234,179,8,0.09), var(--bg)); }
+    .rank-row.rank-2 { border-color: rgba(203,213,225,0.6); }
+    .rank-row.rank-3 { border-color: rgba(217,119,6,0.6); }
+    .rank-left { display: flex; align-items: center; gap: 12px; min-width: 190px; }
+    .rank-badge {
+      width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.95rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0;
+    }
+    .rank-1 .rank-badge { background: var(--gold); color: #0b101b; border-color: var(--gold); }
+    .rank-2 .rank-badge { background: var(--silver); color: #0b101b; border-color: var(--silver); }
+    .rank-3 .rank-badge { background: var(--bronze); color: #fff; border-color: var(--bronze); }
+    .rank-name { font-weight: 800; font-size: 1.05rem; }
+    .rank-role { font-size: 0.78rem; color: var(--muted); }
+    .rank-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pts-box {
+      text-align: center; min-width: 72px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px;
+    }
+    .pts-num { font-size: 1.35rem; font-weight: 900; color: var(--gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .pts-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; letter-spacing: 0.4px; }
+
+    .add-player-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .add-player-form { grid-template-columns: 1fr; } }
+
     .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
     .player-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .player-name { font-weight: 800; font-size: 1.02rem; }
@@ -59,14 +95,7 @@
     .speech-title { font-weight: 800; margin-bottom: 4px; }
     .speech-body { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 8px; }
     .speech-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--gold); }
-    .match-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .match-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
-    .match-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
-    .match-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
-    .team-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-    .score-num { font-size: 1.8rem; font-weight: 900; color: var(--gold); margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
-    .status-live { color: var(--green); font-weight: 800; font-size: 0.78rem; }
-    .status-done { color: var(--blue); font-weight: 800; font-size: 0.78rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
@@ -77,15 +106,15 @@
   <header>
     <div class="brand">
       <div class="logo-wrap">
-        <img src="logo.png" alt="Apex Allstars Logo" onerror="this.replaceWith(fallbackSvg())" />
+        <img src="logo.png" alt="Apex All Stars Crest" onerror="this.replaceWith(crestFallbackSvg())" />
       </div>
       <div>
-        <div class="brand-title">APEX ALLSTARS</div>
-        <div class="brand-sub">Speeches, Player Dossiers &amp; Line Matches</div>
+        <div class="brand-title">APEX ALL STARS</div>
+        <div class="brand-sub">Est. 2022 • Live Rankings, Profiles &amp; Speeches</div>
       </div>
     </div>
     <nav>
-      <a href="#matches">Line Matches</a>
+      <a href="#leaderboard">Leaderboard</a>
       <a href="#roster">Players</a>
       <a href="#speeches">Speeches</a>
     </nav>
@@ -95,35 +124,29 @@
     <section class="card">
       <div class="sec-head">
         <h2>Search Players &amp; Speeches</h2>
-        <span class="pill" id="syncStatus">Local Only</span>
+        <div class="row">
+          <span class="pill" id="syncStatus">Connecting...</span>
+          <button class="btn-sm" onclick="forcePullCloud()">Sync Now</button>
+        </div>
       </div>
       <input id="searchInput" type="search" placeholder="Search Abir, Nil, Manoj, Shruti, Kutush, roles, or speeches..." />
       <div class="chips" id="playerChips"></div>
     </section>
 
-    <section class="card" id="matches">
+    <section class="card" id="leaderboard">
       <div class="sec-head">
-        <h2>Live Tournament Line-Matches Scoreboard</h2>
+        <h2>Live Auto-Ranking Scoreboard</h2>
         <div class="row">
-          <button class="btn-sm" onclick="undoMatchChange()">Undo</button>
-          <button class="btn-sm btn-red" onclick="clearMatches()">Clear Matches</button>
+          <button class="btn-sm" onclick="undoChange()">Undo</button>
+          <button class="btn-sm btn-red" onclick="resetAllPoints()">Reset Points</button>
         </div>
       </div>
-      <div class="match-form">
-        <select id="matchSport">
-          <option>Cricket</option><option>Football</option><option>Badminton</option>
-          <option>Table Tennis</option><option>Kabaddi</option><option>Volleyball</option>
-        </select>
-        <input id="teamAInput" list="playerNames" placeholder="Player / Team A" />
-        <input id="teamBInput" list="playerNames" placeholder="Player / Team B" />
-        <button class="btn-gold" onclick="addMatch()">+ Add Line Match</button>
+      <div class="add-player-form">
+        <input id="newPlayerName" placeholder="Add new player name..." />
+        <input id="newPlayerRole" placeholder="Role (e.g. All-Rounder)" />
+        <button class="btn-gold" onclick="addPlayer()">+ Add Player</button>
       </div>
-      <datalist id="playerNames">
-        <option value="Abir Adhikary"></option><option value="Nil Adhikary"></option>
-        <option value="Manoj Adhikary"></option><option value="Shruti Adhikary"></option>
-        <option value="Kutush Adhikary"></option>
-      </datalist>
-      <div id="matchList"></div>
+      <div class="board-list" id="boardList"></div>
     </section>
 
     <section class="card" id="roster">
@@ -139,12 +162,8 @@
         <h2>Motivational Speech Collection</h2>
         <span class="pill" id="speechCount">0 Speeches</span>
       </div>
-      <div class="match-form" style="margin-bottom:14px;">
-        <select id="speechPlayer">
-          <option value="Abir Adhikary">Abir Adhikary</option><option value="Nil Adhikary">Nil Adhikary</option>
-          <option value="Manoj Adhikary">Manoj Adhikary</option><option value="Shruti Adhikary">Shruti Adhikary</option>
-          <option value="Kutush Adhikary">Kutush Adhikary</option>
-        </select>
+      <div class="form-grid">
+        <select id="speechPlayer"></select>
         <input id="speechTitle" placeholder="Speech title" />
       </div>
       <textarea id="speechBody" rows="2" placeholder="Write a motivational speech..." style="margin-bottom:10px;"></textarea>
@@ -161,18 +180,17 @@
   <div id="toast"></div>
 
   <script>
-    // Paste your Firebase Realtime Database URL here (no trailing slash):
-    // Example: "https://apex-allstars-default-rtdb.firebaseio.com"
-    const FIREBASE_DB_URL = "";
-    const CLOUD_NODE = "/apex_allstars_live.json";
-    const STORAGE_KEY = "apex_allstars_hub_v1";
+    // Your Firebase Realtime Database URL is already configured below:
+    const FIREBASE_DB_URL = "https://apex-all-stars-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const CLOUD_NODE = "/apex_allstars_board_v2.json";
+    const STORAGE_KEY = "apex_allstars_board_v2";
 
     const DEFAULT_PLAYERS = [
-      { id: "abir", name: "Abir Adhikary", role: "Captain & All-Rounder", specialty: "Death-over composure & leadership", bio: "Anchors the squad under pressure and sets the tone before every kickoff.", motto: "Champions keep playing until they get it right." },
-      { id: "nil", name: "Nil Adhikary", role: "Striker", specialty: "Explosive pace & early breakthroughs", bio: "High-tempo competitor known for turning tight openings into momentum.", motto: "Hard work beats talent when talent coasts." },
-      { id: "manoj", name: "Manoj Adhikary", role: "Utility Powerhouse", specialty: "Endurance & tactical adjustments", bio: "Reliable across formats with steady match awareness and grit.", motto: "Rise stronger after every single fall." },
-      { id: "shruti", name: "Shruti Adhikary", role: "Strategist", specialty: "Match reading & precision execution", bio: "Spots patterns early and keeps the team disciplined in decisive sets.", motto: "Determination turns the impossible into possible." },
-      { id: "kutush", name: "Kutush Adhikary", role: "MVP Finisher", specialty: "Clutch points & fearless closing", bio: "Thrives in elimination moments and delivers when the scoreboard tightens.", motto: "Play with fire, win with grace." }
+      { id: "abir", name: "Abir Adhikary", role: "Captain & All-Rounder", specialty: "Death-over composure & leadership", bio: "Anchors the squad under pressure and sets the tone before every kickoff.", motto: "Champions keep playing until they get it right.", points: 0 },
+      { id: "nil", name: "Nil Adhikary", role: "Striker", specialty: "Explosive pace & early breakthroughs", bio: "High-tempo competitor known for turning tight openings into momentum.", motto: "Hard work beats talent when talent coasts.", points: 0 },
+      { id: "manoj", name: "Manoj Adhikary", role: "Utility Powerhouse", specialty: "Endurance & tactical adjustments", bio: "Reliable across formats with steady match awareness and grit.", motto: "Rise stronger after every single fall.", points: 0 },
+      { id: "shruti", name: "Shruti Adhikary", role: "Strategist", specialty: "Match reading & precision execution", bio: "Spots patterns early and keeps the team disciplined in decisive sets.", motto: "Determination turns the impossible into possible.", points: 0 },
+      { id: "kutush", name: "Kutush Adhikary", role: "MVP Finisher", specialty: "Clutch points & fearless closing", bio: "Thrives in elimination moments and delivers when the scoreboard tightens.", motto: "Play with fire, win with grace.", points: 0 }
     ];
 
     const DEFAULT_SPEECHES = [
@@ -183,37 +201,51 @@
       { id: "s5", player: "Kutush Adhikary", title: "Finish What You Started", body: "Talent opens the door, but finishing closes it. Leave nothing behind when the final line match is called." }
     ];
 
-    function fallbackSvg() {
+    function crestFallbackSvg() {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "26"); svg.setAttribute("height", "26");
-      svg.innerHTML = '<path fill="#eab308" d="M12 2L15.1 8.3L22 9.3L17 14.1L18.2 21L12 17.8L5.8 21L7 14.1L2 9.3L8.9 8.3L12 2Z"/>';
+      svg.setAttribute("viewBox", "0 0 120 120");
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#d4af37"/>
+            <stop offset="100%" stop-color="#926b14"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" fill="#05070c"/>
+        <path d="M60 6 L104 20 L100 66 C97 88 81 104 60 114 C39 104 23 88 20 66 L16 20 Z" fill="#111827" stroke="url(#goldGrad)" stroke-width="4.5"/>
+        <path d="M60 12 L98 24 L95 58 L25 58 L22 24 Z" fill="#0f2547" stroke="url(#goldGrad)" stroke-width="1.5"/>
+        <text x="60" y="23" text-anchor="middle" fill="url(#goldGrad)" font-size="9" letter-spacing="1">★★★★★★★</text>
+        <path d="M36 56 L50 35 L58 48 L60 27 L84 56 Z" fill="url(#goldGrad)"/>
+        <path d="M60 27 L84 56 L60 56 Z" fill="#b48a1e"/>
+        <text x="60" y="75" text-anchor="middle" fill="url(#goldGrad)" font-weight="900" font-size="18" letter-spacing="1">APEX</text>
+        <path d="M12 81 Q60 71 108 81 L104 97 Q60 87 16 97 Z" fill="url(#goldGrad)" stroke="#5c420b" stroke-width="1"/>
+        <text x="60" y="92" text-anchor="middle" fill="#0b101b" font-weight="900" font-size="11.5" letter-spacing="0.4">ALL STARS</text>
+        <text x="60" y="104" text-anchor="middle" fill="#fef08a" font-weight="700" font-size="6.5" letter-spacing="1">EST. 2022</text>
+      `;
       return svg;
     }
 
     function loadLocal() {
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (parsed && Array.isArray(parsed.matches) && Array.isArray(parsed.speeches)) return parsed;
+        if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.speeches)) return parsed;
       } catch (_) {}
-      return {
-        updatedAt: 0,
-        matches: [
-          { id: "m1", sport: "Cricket", teamA: "Abir Adhikary", teamB: "Nil Adhikary", scoreA: 0, scoreB: 0, status: "LIVE" },
-          { id: "m2", sport: "Badminton", teamA: "Shruti Adhikary", teamB: "Kutush Adhikary", scoreA: 0, scoreB: 0, status: "LIVE" }
-        ],
-        speeches: DEFAULT_SPEECHES
-      };
+      return { updatedAt: 0, players: DEFAULT_PLAYERS, speeches: DEFAULT_SPEECHES };
     }
 
     let state = loadLocal();
     let historyStack = [];
     let selectedPlayer = "ALL";
     let eventSource = null;
+    let pollTimer = null;
 
-    function setSyncBadge(text, isLive) {
+    function setSyncBadge(text, mode) {
       const el = document.getElementById("syncStatus");
       el.textContent = text;
-      el.classList.toggle("live", Boolean(isLive));
+      el.classList.remove("live", "err");
+      if (mode === "live") el.classList.add("live");
+      if (mode === "err") el.classList.add("err");
     }
 
     function toast(msg) {
@@ -223,8 +255,20 @@
       window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2000);
     }
 
+    function sortedPlayers() {
+      return [...state.players].sort((a, b) => (b.points || 0) - (a.points || 0) || a.name.localeCompare(b.name));
+    }
+
     function renderAll() {
-      renderChips(); renderMatches(); renderRoster(); renderSpeeches();
+      renderChips();
+      renderSpeechSelect();
+      renderLeaderboard();
+      renderRoster();
+      renderSpeeches();
+    }
+
+    function cloudUrl() {
+      return FIREBASE_DB_URL.trim().replace(/\/+$/, "") + CLOUD_NODE;
     }
 
     async function persistState(notifyCloud = true) {
@@ -232,106 +276,96 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       renderAll();
 
-      if (!FIREBASE_DB_URL || !notifyCloud) return;
+      if (!notifyCloud) return;
       try {
-        const res = await fetch(FIREBASE_DB_URL.replace(/\/+$/, "") + CLOUD_NODE, {
+        const res = await fetch(cloudUrl(), {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(state)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        setSyncBadge("Live Synced", true);
-      } catch (_) {
-        setSyncBadge("Offline Queue", false);
+        setSyncBadge("Live Synced", "live");
+      } catch (err) {
+        setSyncBadge("Sync Blocked (" + err.message + ")", "err");
       }
     }
 
-    function applyCloudPayload(payload) {
-      if (!payload || !Array.isArray(payload.matches) || !Array.isArray(payload.speeches)) return;
-      if ((payload.updatedAt || 0) >= (state.updatedAt || 0)) {
+    function applyCloudPayload(payload, force = false) {
+      if (!payload || !Array.isArray(payload.players) || !Array.isArray(payload.speeches)) return;
+      if (force || (payload.updatedAt || 0) >= (state.updatedAt || 0)) {
         state = payload;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
         renderAll();
-        setSyncBadge("Live Synced", true);
+        setSyncBadge("Live Synced", "live");
+      }
+    }
+
+    async function forcePullCloud() {
+      try {
+        const res = await fetch(cloudUrl() + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data) {
+          applyCloudPayload(data, true);
+        } else {
+          await persistState(true);
+        }
+      } catch (err) {
+        setSyncBadge("Sync Error (" + err.message + ")", "err");
       }
     }
 
     async function initCloudSync() {
-      if (!FIREBASE_DB_URL) {
-        setSyncBadge("Local Only (Add DB URL)", false);
-        return;
+      await forcePullCloud();
+      if (typeof EventSource !== "undefined" && !eventSource) {
+        try {
+          eventSource = new EventSource(cloudUrl());
+          eventSource.addEventListener("put", () => forcePullCloud());
+          eventSource.onerror = () => setSyncBadge("Polling Sync", "live");
+        } catch (_) {}
       }
-      const base = FIREBASE_DB_URL.replace(/\/+$/, "") + CLOUD_NODE;
-      try {
-        const res = await fetch(base);
-        if (res.ok) {
-          const data = await res.json();
-          if (data) applyCloudPayload(data);
-          else await persistState(true);
-        }
-      } catch (_) {
-        setSyncBadge("Offline Cache", false);
-      }
-
-      if (typeof EventSource !== "undefined") {
-        eventSource = new EventSource(base);
-        eventSource.addEventListener("put", ev => {
-          try {
-            const msg = JSON.parse(ev.data);
-            if (msg.path === "/" && msg.data) applyCloudPayload(msg.data);
-            else fetch(base).then(r => r.json()).then(d => d && applyCloudPayload(d)).catch(() => {});
-          } catch (_) {}
-        });
-        eventSource.onerror = () => setSyncBadge("Reconnecting...", false);
-      }
+      clearInterval(pollTimer);
+      pollTimer = setInterval(forcePullCloud, 4000);
     }
 
     function pushUndo() {
-      historyStack.push(JSON.stringify(state.matches));
-      if (historyStack.length > 25) historyStack.shift();
+      historyStack.push(JSON.stringify(state.players));
+      if (historyStack.length > 30) historyStack.shift();
     }
 
-    function undoMatchChange() {
+    function undoChange() {
       if (!historyStack.length) return toast("Nothing to undo");
-      state.matches = JSON.parse(historyStack.pop());
+      state.players = JSON.parse(historyStack.pop());
       persistState(true); toast("Undone");
     }
 
-    function addMatch() {
-      const sport = document.getElementById("matchSport").value;
-      const teamA = (document.getElementById("teamAInput").value || "").trim() || "Team A";
-      const teamB = (document.getElementById("teamBInput").value || "").trim() || "Team B";
+    function changePoints(id, delta) {
+      const p = state.players.find(x => x.id === id);
+      if (!p) return;
       pushUndo();
-      state.matches.unshift({ id: "m_" + Date.now(), sport, teamA, teamB, scoreA: 0, scoreB: 0, status: "LIVE" });
-      document.getElementById("teamAInput").value = ""; document.getElementById("teamBInput").value = "";
-      persistState(true); toast("Line match published");
-    }
-
-    function adjustScore(id, side, delta) {
-      const m = state.matches.find(x => x.id === id);
-      if (!m) return;
-      pushUndo();
-      if (side === "A") m.scoreA = Math.max(0, m.scoreA + delta);
-      else m.scoreB = Math.max(0, m.scoreB + delta);
+      p.points = (p.points || 0) + delta;
       persistState(true);
+      toast(`${p.name}: ${delta > 0 ? "+" + delta : delta} pts`);
     }
 
-    function toggleMatchStatus(id) {
-      const m = state.matches.find(x => x.id === id);
-      if (!m) return;
+    function resetAllPoints() {
       pushUndo();
-      m.status = m.status === "LIVE" ? "FINAL" : "LIVE";
-      persistState(true);
+      state.players.forEach(p => { p.points = 0; });
+      persistState(true); toast("All points reset to 0");
     }
 
-    function deleteMatch(id) {
+    function addPlayer() {
+      const name = (document.getElementById("newPlayerName").value || "").trim();
+      const role = (document.getElementById("newPlayerRole").value || "").trim() || "All-Star Member";
+      if (!name) return toast("Enter a player name");
       pushUndo();
-      state.matches = state.matches.filter(x => x.id !== id);
-      persistState(true); toast("Match removed");
-    }
-
-    function clearMatches() {
-      pushUndo(); state.matches = []; persistState(true); toast("Matches cleared");
+      state.players.push({
+        id: "p_" + Date.now(), name, role, specialty: "Team competitor",
+        bio: "Added to the Apex All Stars live leaderboard.", motto: "Play hard, stay sharp.", points: 0
+      });
+      document.getElementById("newPlayerName").value = "";
+      document.getElementById("newPlayerRole").value = "";
+      persistState(true); toast(name + " added!");
     }
 
     function addSpeech() {
@@ -349,72 +383,58 @@
       persistState(true); toast("Speech deleted");
     }
 
-    function matchesQuery(text, q) { return !q || text.toLowerCase().includes(q); }
+    function matchesQuery(text, q) { return !q || (text || "").toLowerCase().includes(q); }
 
     function renderChips() {
-      const names = ["ALL", ...DEFAULT_PLAYERS.map(p => p.name)];
+      const names = ["ALL", ...sortedPlayers().map(p => p.name)];
       document.getElementById("playerChips").innerHTML = names.map(n =>
         `<button class="chip ${selectedPlayer === n ? "active" : ""}" onclick="selectPlayer('${n.replace(/'/g, "\\'")}')">${n === "ALL" ? "All Players" : n}</button>`
       ).join("");
     }
 
-    function selectPlayer(name) { selectedPlayer = name; renderAll(); }
-
-    function playerStats(name) {
-      const involved = state.matches.filter(m => m.teamA.toLowerCase().includes(name.toLowerCase()) || m.teamB.toLowerCase().includes(name.toLowerCase()));
-      const speechTotal = state.speeches.filter(s => s.player === name).length;
-      return { matchCount: involved.length, speechTotal, involved };
+    function renderSpeechSelect() {
+      const sel = document.getElementById("speechPlayer");
+      const current = sel.value;
+      sel.innerHTML = sortedPlayers().map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+      if (current) sel.value = current;
     }
 
-    function renderMatches() {
+    function selectPlayer(name) { selectedPlayer = name; renderAll(); }
+
+    function renderLeaderboard() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = state.matches.filter(m => {
-        const playerOk = selectedPlayer === "ALL" || m.teamA === selectedPlayer || m.teamB === selectedPlayer;
-        return playerOk && matchesQuery(`${m.sport}${m.teamA} ${m.teamB}${m.status}`, q);
+      const ranked = sortedPlayers();
+      const filtered = ranked.filter(p => {
+        const chipOk = selectedPlayer === "ALL" || p.name === selectedPlayer;
+        return chipOk && matchesQuery(`${p.name} ${p.role}`, q);
       });
-      const el = document.getElementById("matchList");
+      const el = document.getElementById("boardList");
       if (!filtered.length) {
-        el.innerHTML = '<div class="player-meta">No line matches match your filter. Add one above.</div>';
+        el.innerHTML = '<div class="player-meta">No players match your filter.</div>';
         return;
       }
-      el.innerHTML = filtered.map(m => {
-        const winner = m.scoreA > m.scoreB ? m.teamA : (m.scoreB > m.scoreA ? m.teamB : "Tied");
+      el.innerHTML = filtered.map(p => {
+        const rank = ranked.findIndex(x => x.id === p.id) + 1;
+        const rankCls = rank <= 3 ? `rank-${rank}` : "";
         return `
-          <div class="match-card">
-            <div class="match-top">
+          <div class="rank-row ${rankCls}">
+            <div class="rank-left">
+              <div class="rank-badge">#${rank}</div>
               <div>
-                <span class="pill">${m.sport}</span>
-                <span class="${m.status === "LIVE" ? "status-live" : "status-done"}" style="margin-left:8px;">● ${m.status}</span>
-                <span class="player-meta" style="margin-left:8px;">Leader: ${winner}</span>
-              </div>
-              <div class="row">
-                <button class="btn-sm" onclick="toggleMatchStatus('${m.id}')">${m.status === "LIVE" ? "Mark Final" : "Reopen Live"}</button>
-                <button class="btn-sm btn-red" onclick="deleteMatch('${m.id}')">Remove</button>
+                <div class="rank-name">${p.name}</div>
+                <div class="rank-role">${p.role}</div>
               </div>
             </div>
-            <div class="match-teams">
-              <div class="team-box">
-                <div style="font-weight:800;">${m.teamA}</div>
-                <div class="score-num">${m.scoreA}</div>
-                <div class="row" style="justify-content:center;">
-                  <button class="btn-sm btn-red" onclick="adjustScore('${m.id}','A',-1)">-1</button>
-                  <button class="btn-sm btn-gold" onclick="adjustScore('${m.id}','A',1)">+1</button>
-                  <button class="btn-sm" onclick="adjustScore('${m.id}','A',2)">+2</button>
-                  <button class="btn-sm" onclick="adjustScore('${m.id}','A',4)">+4</button>
-                  <button class="btn-sm" onclick="adjustScore('${m.id}','A',6)">+6</button>
-                </div>
+            <div class="rank-right">
+              <div class="pts-box">
+                <div class="pts-num">${p.points || 0}</div>
+                <div class="pts-lbl">POINTS</div>
               </div>
-              <div style="font-weight:900;color:var(--muted);">VS</div>
-              <div class="team-box">
-                <div style="font-weight:800;">${m.teamB}</div>
-                <div class="score-num">${m.scoreB}</div>
-                <div class="row" style="justify-content:center;">
-                  <button class="btn-sm btn-red" onclick="adjustScore('${m.id}','B',-1)">-1</button>
-                  <button class="btn-sm btn-gold" onclick="adjustScore('${m.id}','B',1)">+1</button>
-                  <button class="btn-sm" onclick="adjustScore('${m.id}','B',2)">+2</button>
-                  <button class="btn-sm" onclick="adjustScore('${m.id}','B',4)">+4</button>
-                  <button class="btn-sm" onclick="adjustScore('${m.id}','B',6)">+6</button>
-                </div>
+              <div class="row">
+                <button class="btn-sm btn-red" onclick="changePoints('${p.id}', -1)">-1</button>
+                <button class="btn-sm btn-gold" onclick="changePoints('${p.id}', 1)">+1</button>
+                <button class="btn-sm" onclick="changePoints('${p.id}', 2)">+2</button>
+                <button class="btn-sm" onclick="changePoints('${p.id}', 5)">+5</button>
               </div>
             </div>
           </div>
@@ -424,19 +444,21 @@
 
     function renderRoster() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = DEFAULT_PLAYERS.filter(p => {
+      const ranked = sortedPlayers();
+      const filtered = ranked.filter(p => {
         const chipOk = selectedPlayer === "ALL" || p.name === selectedPlayer;
         return chipOk && matchesQuery(`${p.name} ${p.role} ${p.specialty} ${p.bio} ${p.motto}`, q);
       });
       document.getElementById("rosterCount").textContent = `${filtered.length} Players`;
       document.getElementById("rosterGrid").innerHTML = filtered.map(p => {
-        const st = playerStats(p.name);
+        const rank = ranked.findIndex(x => x.id === p.id) + 1;
+        const speechTotal = state.speeches.filter(s => s.player === p.name).length;
         return `
           <div class="player-card">
-            <div class="player-name">${p.name}</div>
+            <div class="player-name">#${rank} • ${p.name}</div>
             <div class="player-role">${p.role}</div>
             <div class="player-meta">${p.specialty}</div>
-            <div class="player-meta">Matches: <strong>${st.matchCount}</strong> • Speeches: <strong>${st.speechTotal}</strong></div>
+            <div class="player-meta">Points: <strong>${p.points || 0}</strong> • Speeches: <strong>${speechTotal}</strong></div>
             <button class="btn-sm" onclick="openDossier('${p.id}')">Full Dossier</button>
           </div>
         `;
@@ -444,17 +466,17 @@
     }
 
     function openDossier(id) {
-      const p = DEFAULT_PLAYERS.find(x => x.id === id);
+      const ranked = sortedPlayers();
+      const p = ranked.find(x => x.id === id);
       if (!p) return;
-      const st = playerStats(p.name);
+      const rank = ranked.findIndex(x => x.id === id) + 1;
       const pSpeeches = state.speeches.filter(s => s.player === p.name);
       document.getElementById("dossierContent").innerHTML = `
-        <div class="sec-head"><h2>${p.name}</h2><button class="btn-sm" onclick="closeModal()">Close</button></div>
+        <div class="sec-head"><h2>#${rank} — ${p.name}</h2><button class="btn-sm" onclick="closeModal()">Close</button></div>
         <div class="player-role" style="margin-bottom:8px;">${p.role} — ${p.specialty}</div>
+        <div class="pill" style="display:inline-block;margin-bottom:10px;">Current Score: ${p.points || 0} Points</div>
         <p class="speech-body">${p.bio}</p>
         <p class="speech-body" style="color:var(--gold);font-style:italic;">"${p.motto}"</p>
-        <h3 style="font-size:0.95rem;margin:12px 0 6px;">Line Matches (${st.matchCount})</h3>
-        ${st.involved.length ? st.involved.map(m => `<div class="player-meta">${m.sport}: ${m.teamA} ${m.scoreA} – ${m.scoreB} ${m.teamB} (${m.status})</div>`).join("") : '<div class="player-meta">No matches yet.</div>'}
         <h3 style="font-size:0.95rem;margin:12px 0 6px;">Speeches (${pSpeeches.length})</h3>
         ${pSpeeches.length ? pSpeeches.map(s => `<div class="speech-item" style="margin-bottom:8px;"><div class="speech-title">${s.title}</div><div class="speech-body">${s.body}</div></div>`).join("") : '<div class="player-meta">No speeches yet.</div>'}
       `;
@@ -488,5 +510,3 @@
   </script>
 </body>
 </html>
-
-
